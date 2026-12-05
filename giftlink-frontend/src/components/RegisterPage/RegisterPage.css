@@ -1,0 +1,35 @@
+.register-card {
+    max-width: 480px;
+    margin: 0 auto 40px;
+    padding: 30px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+}
+
+.register-card h2 {
+    text-align: center;
+    color: #333;
+    font-weight: 600;
+}
+
+.register-card label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.register-card .form-control {
+    padding: 10px;
+}
+
+.register-card .btn-primary {
+    padding: 12px;
+    font-weight: 500;
+}
+
+@media (max-width: 576px) {
+    .register-card {
+        padding: 20px;
+    }
+}
