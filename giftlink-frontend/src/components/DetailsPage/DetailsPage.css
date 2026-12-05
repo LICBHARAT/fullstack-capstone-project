@@ -1,36 +1,65 @@
-/* Style for image placeholder */
+.gift-details-page {
+    max-width: 900px;
+    margin-bottom: 40px;
+}
+
+.product-details-card {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
 .image-placeholder-large {
-    /* Task 1 styling */
-    {{insert code here}}
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+    margin-bottom: 24px;
+    padding: 15px;
+    border-radius: 8px;
 }
 
-/* Style for product image */
 .product-image-large {
-    /* Task 2 styling */
-    {{insert code here}}
+    width: 100%;
+    max-height: 400px;
+    object-fit: contain;
 }
 
-/* Style for 'no image available' placeholder */
 .no-image-available-large {
-    /* Task 3 styling */
-    {{insert code here}}
+    padding: 50px;
+    text-align: center;
+    color: #6c757d;
 }
 
-/* Style for card header */
-.card-header {
-    /* Task 4 styling */
-    {{insert code here}}
+.product-details-card .card-header {
+    background-color: #0d6efd;
+    padding: 18px;
 }
 
-/* Style for details title */
 .details-title {
-    /* Task 5 styling */
-    {{insert code here}}
+    font-size: 26px;
+    font-weight: 600;
+    margin: 0;
 }
 
-/* Style for comments section */
 .comments-section {
-    /* Task 6 styling */
-    {{insert code here}}
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
 }
 
+.comment-author {
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.comment-text {
+    margin: 0;
+    color: #555;
+}
+
+@media (max-width: 576px) {
+    .product-image-large {
+        max-height: 250px;
+    }
+}
