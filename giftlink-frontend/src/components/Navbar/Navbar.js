@@ -1,9 +1,21 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 
 export default function Navbar() {
     const navigate = useNavigate();
     useLocation();
+
+    const [, refreshProfile] = useState(0);
+
+    useEffect(() => {
+        const refresh = () => refreshProfile(v => v + 1);
+
+        window.addEventListener('profile-updated', refresh);
+
+        return () => {
+            window.removeEventListener('profile-updated', refresh);
+        };
+    }, []);
 
     const isLoggedIn = Boolean(
         sessionStorage.getItem('auth-token')
@@ -40,6 +52,10 @@ export default function Navbar() {
 
                 {isLoggedIn ? (
                     <>
+                        <Link className="nav-link" to="/app/profile">
+                            My Profile
+                        </Link>
+
                         <span className="text-success">
                             Welcome, {userName}
                         </span>

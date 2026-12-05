@@ -104,4 +104,76 @@ router.post('/login', async (req, res, next) => {
     }
 });
 
+
+// Update authenticated user profile
+router.put('/update', async (req, res, next) => {
+    const authorization = req.headers.authorization || '';
+
+    if (!authorization.startsWith('Bearer ')) {
+        return res.status(401).json({
+            message: 'Authentication required'
+        });
+    }
+
+    let decoded;
+
+    try {
+        decoded = jwt.verify(
+            authorization.substring(7),
+            process.env.JWT_SECRET,
+            { algorithms: ['HS256'] }
+        );
+    } catch (error) {
+        return res.status(401).json({
+            message: 'Invalid or expired token'
+        });
+    }
+
+    const { ObjectId } = require('mongodb');
+
+    if (!decoded.userId || !ObjectId.isValid(decoded.userId)) {
+        return res.status(401).json({
+            message: 'Invalid user identity'
+        });
+    }
+
+    const { name } = req.body || {};
+
+    if (typeof name !== 'string' ||
+        !name.trim() ||
+        name.trim().length > 100) {
+        return res.status(400).json({
+            message: 'Enter a valid name'
+        });
+    }
+
+    try {
+        const db = await connectToDatabase();
+
+        const user = await db.collection('users').findOneAndUpdate(
+            { _id: new ObjectId(decoded.userId) },
+            { $set: { name: name.trim() } },
+            {
+                returnDocument: 'after',
+                projection: { name: 1, email: 1, _id: 0 }
+            }
+        );
+
+        if (!user) {
+            return res.status(404).json({
+                message: 'User not found'
+            });
+        }
+
+        res.json({
+            message: 'Profile updated successfully',
+            name: user.name,
+            email: user.email
+        });
+
+    } catch (error) {
+        next(error);
+    }
+});
+
 module.exports = router;
