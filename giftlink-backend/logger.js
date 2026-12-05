@@ -1,18 +1,19 @@
 const pino = require('pino');
 
-let logger;
+const options = {
+    redact: {
+        paths: ['req.headers', 'res.headers'],
+        remove: true
+    }
+};
 
 if (process.env.NODE_ENV !== 'production') {
-    // In non-production environments, log to the console
-    logger = pino({
-        level: 'debug',
-        transport: {
-            target: "pino-pretty",
-        },
-    });
-} else {
-    // production
-    logger = pino();
+    options.level = 'debug';
+    options.transport = {
+        target: 'pino-pretty'
+    };
 }
+
+const logger = pino(options);
 
 module.exports = logger;
