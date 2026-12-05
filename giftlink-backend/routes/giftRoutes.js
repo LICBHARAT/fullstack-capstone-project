@@ -1,34 +1,42 @@
+const express = require('express');
+const router = express.Router();
+const { ObjectId } = require('mongodb');
+const connectToDatabase = require('../models/db');
+
+// Get all gifts
 router.get('/', async (req, res) => {
     try {
-        // Task 1: Connect to MongoDB and store connection to db constant
-        // const db = {{insert code here}}
+        const db = await connectToDatabase();
+        const collection = db.collection("gifts");
+        const gifts = await collection.find({}).toArray();
 
-        // Task 2: use the collection() method to retrieve the gift collection
-        // {{insert code here}}
-
-        // Task 3: Fetch all gifts using the collection.find method. Chain with toArray method to convert to JSON array
-        // const gifts = {{insert code here}}
-
-        // Task 4: return the gifts using the res.json method
-        res.json(/* {{insert code here}} */);
+        res.json(gifts);
     } catch (e) {
-        console.error('Error fetching gifts:', e);
+        console.error('Error fetching gifts:', e.message);
         res.status(500).send('Error fetching gifts');
     }
 });
 
+// Get a particular gift
 router.get('/:id', async (req, res) => {
     try {
-        // Task 1: Connect to MongoDB and store connection to db constant
-        // const db = {{insert code here}}
-
-        // Task 2: use the collection() method to retrieve the gift collection
-        // {{insert code here}}
+        const db = await connectToDatabase();
+        const collection = db.collection("gifts");
 
         const id = req.params.id;
+        const filters = [{ id: id }, { _id: id }];
 
-        // Task 3: Find a specific gift by ID using the collection.fineOne method and store in constant called gift
-        // {{insert code here}}
+        if (/^\d+$/.test(id) && Number.isSafeInteger(Number(id))) {
+            filters.push({ id: Number(id) });
+        }
+
+        if (/^[a-fA-F0-9]{24}$/.test(id)) {
+            filters.push({ _id: new ObjectId(id) });
+        }
+
+        const gift = await collection.findOne({
+            $or: filters
+        });
 
         if (!gift) {
             return res.status(404).send('Gift not found');
@@ -36,12 +44,10 @@ router.get('/:id', async (req, res) => {
 
         res.json(gift);
     } catch (e) {
-        console.error('Error fetching gift:', e);
+        console.error('Error fetching gift:', e.message);
         res.status(500).send('Error fetching gift');
     }
 });
-
-
 
 // Add a new gift
 router.post('/', async (req, res, next) => {
@@ -50,7 +56,10 @@ router.post('/', async (req, res, next) => {
         const collection = db.collection("gifts");
         const gift = await collection.insertOne(req.body);
 
-        res.status(201).json(gift.ops[0]);
+        res.status(201).json({
+            ...req.body,
+            _id: gift.insertedId
+        });
     } catch (e) {
         next(e);
     }

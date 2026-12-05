@@ -1,26 +1,89 @@
-/* Task 1: Style the search input field */
 .search-input {
-    /* Insert specific CSS properties here */
+    padding: 12px;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
 }
 
-/* Task 2: Style the search button */
 .search-button {
-    /* Insert specific CSS properties here */
+    padding: 10px 20px;
+    font-weight: 500;
 }
 
-/* Task 3: Customize dropdown filters */
 .dropdown-filter {
-    /* Insert specific CSS properties here */
+    margin-top: 5px;
+    margin-bottom: 15px;
 }
 
-/* Task 4: Style the age range slider */
 .age-range-slider {
-    /* Insert specific CSS properties here */
+    width: 100%;
+    cursor: pointer;
 }
 
-/* Task 5: Enhance search results cards appearance */
+.filter-section {
+    background-color: #f8f9fa;
+}
+
+.filter-section label {
+    font-weight: 500;
+}
+
 .search-results-card {
-    /* Insert specific CSS properties here */
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.2s;
 }
 
-/* Additional placeholders for tasks 6 to 10 */
+.search-results-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.search-results-card h5 {
+    font-weight: bold;
+    color: #333;
+}
+
+.search-results-card p {
+    margin-bottom: 6px;
+}
+
+/* Empty search results */
+.no-products-found {
+    text-align: center;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+/* Gift images */
+.search-result-image {
+    width: 100%;
+    height: 220px;
+    object-fit: contain;
+    background-color: #f8f9fa;
+    border-radius: 10px 10px 0 0;
+}
+
+.search-image-placeholder {
+    padding: 40px;
+    text-align: center;
+    background-color: #f8f9fa;
+    color: #6c757d;
+}
+
+/* Responsive layout */
+@media (max-width: 576px) {
+    .search-result-image {
+        height: 160px;
+    }
+
+    .search-button {
+        padding: 10px;
+    }
+
+    .filter-section {
+        padding: 12px;
+    }
+
+    .search-results-card {
+        margin-bottom: 15px;
+    }
+}
