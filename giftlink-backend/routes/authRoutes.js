@@ -1,4 +1,5 @@
 const express = require('express');
+const { body, validationResult } = require('express-validator');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const connectToDatabase = require('../models/db');
@@ -137,7 +138,7 @@ router.post('/login', async (req, res, next) => {
 
 
 // Update authenticated user profile
-router.put('/update', async (req, res, next) => {
+router.put('/update', body('name').isString().bail().trim().isLength({ min: 1, max: 100 }), async (req, res, next) => {
     const authorization = req.headers.authorization || '';
 
     if (!authorization.startsWith('Bearer ')) {
@@ -170,9 +171,7 @@ router.put('/update', async (req, res, next) => {
 
     const { name } = req.body || {};
 
-    if (typeof name !== 'string' ||
-        !name.trim() ||
-        name.trim().length > 100) {
+    if (!validationResult(req).isEmpty()) {
         return res.status(400).json({
             message: 'Enter a valid name'
         });
@@ -183,7 +182,7 @@ router.put('/update', async (req, res, next) => {
 
         const user = await db.collection('users').findOneAndUpdate(
             { _id: new ObjectId(decoded.userId) },
-            { $set: { name: name.trim() } },
+            { $set: { name: name.trim(), updatedAt: new Date() } },
             {
                 returnDocument: 'after',
                 projection: { name: 1, email: 1, _id: 0 }
@@ -198,6 +197,7 @@ router.put('/update', async (req, res, next) => {
 
         res.json({
             message: 'Profile updated successfully',
+            authtoken: jwt.sign({ userId: decoded.userId, user: { id: decoded.userId } }, process.env.JWT_SECRET, { expiresIn: '1h', algorithm: 'HS256' }),
             name: user.name,
             email: user.email
         });
