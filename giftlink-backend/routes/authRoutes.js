@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const connectToDatabase = require('../models/db');
 
 const router = express.Router();
+const logger = require('../logger');
 
 // Register a user
 router.post('/register', async (req, res, next) => {
@@ -37,9 +38,23 @@ router.post('/register', async (req, res, next) => {
 
         await users.createIndex({ email: 1 }, { unique: true });
 
+        const existingEmail = await users.findOne({
+            email: normalizedEmail
+        });
+
+        if (existingEmail) {
+            return res.status(409).json({
+                message: 'Email already registered'
+            });
+        }
+
+        if (!process.env.JWT_SECRET) {
+            throw new Error('JWT configuration missing');
+        }
+
         const hashedPassword = await bcrypt.hash(password, 12);
 
-        await users.insertOne({
+        const newUser = await users.insertOne({
             firstName: firstName.trim(),
             lastName: lastName.trim(),
             name: `${firstName.trim()} ${lastName.trim()}`,
@@ -48,8 +63,21 @@ router.post('/register', async (req, res, next) => {
             createdAt: new Date()
         });
 
+        const userId = newUser.insertedId.toString();
+
+        const authtoken = jwt.sign(
+            { userId, user: { id: userId } },
+            process.env.JWT_SECRET,
+            { expiresIn: '1h', algorithm: 'HS256' }
+        );
+
+        logger.info('User registered successfully');
+
         res.status(201).json({
-            message: 'Registration successful'
+            message: 'Registration successful',
+            authtoken,
+            email: normalizedEmail,
+            name: `${firstName.trim()} ${lastName.trim()}`
         });
 
     } catch (error) {
