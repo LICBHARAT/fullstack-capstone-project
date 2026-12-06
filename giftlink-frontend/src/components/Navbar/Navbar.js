@@ -38,9 +38,9 @@ export default function Navbar() {
             </Link>
 
             <div className="d-flex flex-wrap align-items-center gap-3">
-                <Link className="nav-link" to="/">
+                <a className="nav-link" href="/home.html">
                     Home
-                </Link>
+                </a>
 
                 <Link className="nav-link" to="/app">
                     Gifts
