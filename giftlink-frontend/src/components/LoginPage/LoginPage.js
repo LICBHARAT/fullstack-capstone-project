@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { urlConfig } from '../../config';
+import { useAppContext } from '../../context/AuthContext';
 import './LoginPage.css';
 
 function LoginPage() {
@@ -10,6 +11,7 @@ function LoginPage() {
     const [loading, setLoading] = useState(false);
 
     const navigate = useNavigate();
+    const { setIsLoggedIn, setUserName } = useAppContext();
     const location = useLocation();
 
     const handleLogin = async (event) => {
@@ -38,6 +40,8 @@ function LoginPage() {
             sessionStorage.setItem('auth-token', data.token);
             sessionStorage.setItem('name', data.name);
             sessionStorage.setItem('email', data.email);
+            setUserName(data.name);
+            setIsLoggedIn(true);
 
             const destination = location.state?.from;
 

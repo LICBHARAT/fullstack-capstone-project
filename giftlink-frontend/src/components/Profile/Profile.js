@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { urlConfig } from '../../config';
+import { useAppContext } from '../../context/AuthContext';
 import './Profile.css';
 
 function Profile() {
     const navigate = useNavigate();
+    const { setIsLoggedIn, setUserName } = useAppContext();
 
     const [name, setName] = useState(
         sessionStorage.getItem('name') || ''
@@ -47,6 +49,8 @@ function Profile() {
                 sessionStorage.removeItem('auth-token');
                 sessionStorage.removeItem('name');
                 sessionStorage.removeItem('email');
+                setIsLoggedIn(false);
+                setUserName('');
 
                 navigate('/app/login', {
                     replace: true,
@@ -64,7 +68,7 @@ function Profile() {
             sessionStorage.setItem('name', data.name);
             setName(data.name);
             setMessage(data.message);
-            window.dispatchEvent(new Event('profile-updated'));
+            setUserName(data.name);
 
         } catch (error) {
             setError(error.message);

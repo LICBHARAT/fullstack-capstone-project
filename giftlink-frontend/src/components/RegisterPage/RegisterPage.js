@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { urlConfig } from '../../config';
+import { useAppContext } from '../../context/AuthContext';
 import './RegisterPage.css';
 
 function RegisterPage() {
@@ -12,6 +13,7 @@ function RegisterPage() {
     const [loading, setLoading] = useState(false);
 
     const navigate = useNavigate();
+    const { setIsLoggedIn, setUserName } = useAppContext();
 
     const handleRegister = async (event) => {
         event.preventDefault();
@@ -37,13 +39,18 @@ function RegisterPage() {
 
             const data = await response.json();
 
-            if (!response.ok) {
+            if (!response.ok || !data.authtoken) {
                 throw new Error(data.message || 'Registration failed');
             }
 
-            navigate('/app/login', {
-                state: { message: 'Registration successful. Please log in.' }
-            });
+            sessionStorage.setItem('auth-token', data.authtoken);
+            sessionStorage.setItem('name', data.name);
+            sessionStorage.setItem('email', data.email);
+
+            setUserName(data.name);
+            setIsLoggedIn(true);
+
+            navigate('/app', { replace: true });
 
         } catch (error) {
             setError(error.message);
@@ -56,10 +63,6 @@ function RegisterPage() {
         <div className="container mt-5">
             <div className="register-card">
                 <h2 className="mb-4">Register</h2>
-
-                {error && (
-                    <div className="alert alert-danger">{error}</div>
-                )}
 
                 <form onSubmit={handleRegister}>
                     <label htmlFor="firstName">First Name</label>
@@ -92,6 +95,10 @@ function RegisterPage() {
                         autoComplete="email"
                         required
                     />
+
+                    {error && (
+                        <div className="text-danger mb-3" role="alert">{error}</div>
+                    )}
 
                     <label htmlFor="password">Password</label>
                     <input

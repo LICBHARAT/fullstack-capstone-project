@@ -1,34 +1,19 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import React from 'react';
+import { useAppContext } from '../../context/AuthContext';
+import { Link, useNavigate } from 'react-router-dom';
 
 export default function Navbar() {
     const navigate = useNavigate();
-    useLocation();
-
-    const [, refreshProfile] = useState(0);
-
-    useEffect(() => {
-        const refresh = () => refreshProfile(v => v + 1);
-
-        window.addEventListener('profile-updated', refresh);
-
-        return () => {
-            window.removeEventListener('profile-updated', refresh);
-        };
-    }, []);
-
-    const isLoggedIn = Boolean(
-        sessionStorage.getItem('auth-token')
-    );
-
-    const userName = sessionStorage.getItem('name');
+    const { isLoggedIn, setIsLoggedIn, userName, setUserName } = useAppContext();
 
     const handleLogout = () => {
         sessionStorage.removeItem('auth-token');
         sessionStorage.removeItem('name');
         sessionStorage.removeItem('email');
 
-        navigate('/app/login', { replace: true });
+        setIsLoggedIn(false);
+        setUserName('');
+        navigate('/app', { replace: true });
     };
 
     return (
