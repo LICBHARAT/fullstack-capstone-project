@@ -123,6 +123,9 @@ router.post('/login', async (req, res, next) => {
 
         res.json({
             token,
+            authtoken: token,
+            userName: user.firstName,
+            userEmail: user.email,
             name: user.name,
             email: user.email
         });
