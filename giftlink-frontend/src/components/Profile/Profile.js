@@ -16,7 +16,7 @@ function Profile() {
     );
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(false), [editMode, setEditMode] = useState(false);
 
     useEffect(() => {
         if (!sessionStorage.getItem('auth-token')) {
@@ -66,6 +66,8 @@ function Profile() {
             }
 
             sessionStorage.setItem('name', data.name);
+            setEditMode(false);
+            if (data.authtoken) sessionStorage.setItem("auth-token", data.authtoken);
             setName(data.name);
             setMessage(data.message);
             setUserName(data.name);
@@ -101,7 +103,7 @@ function Profile() {
                         className="form-control mb-3"
                         value={name}
                         onChange={e => setName(e.target.value)}
-                        maxLength={100}
+                        maxLength={100} readOnly={editMode === false || loading}
                         required
                     />
 
@@ -114,13 +116,16 @@ function Profile() {
                         disabled
                     />
 
+                    {editMode === false && <button type="button" className="btn btn-primary w-100" onClick={() => setEditMode(true)}>Edit</button>}
                     <button
                         type="submit"
+                        hidden={editMode === false}
                         className="btn btn-primary w-100"
                         disabled={loading}
                     >
                         {loading ? 'Saving...' : 'Save Changes'}
                     </button>
+                    {editMode && <button type="button" className="btn btn-secondary w-100 mt-2" disabled={loading} onClick={() => { setName(sessionStorage.getItem("name") || ""); setEditMode(false); setError(""); }}>Cancel</button>}
                 </form>
             </div>
         </div>
