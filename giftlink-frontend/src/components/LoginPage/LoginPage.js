@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { urlConfig } from '../../config';
 import { useAppContext } from '../../context/AuthContext';
@@ -13,6 +13,9 @@ function LoginPage() {
     const navigate = useNavigate();
     const { setIsLoggedIn, setUserName } = useAppContext();
     const location = useLocation();
+    useEffect(() => {
+        if (sessionStorage.getItem("auth-token")) navigate("/app", { replace: true });
+    }, [navigate]);
 
     const handleLogin = async (event) => {
         event.preventDefault();
@@ -32,12 +35,13 @@ function LoginPage() {
             );
 
             const data = await response.json();
+            if (response.status === 401) { setEmail(""); setPassword(""); }
 
-            if (!response.ok || !data.token) {
+            if (!response.ok || !(data.authtoken || data.token)) {
                 throw new Error(data.message || 'Login failed');
             }
 
-            sessionStorage.setItem('auth-token', data.token);
+            sessionStorage.setItem('auth-token', data.authtoken || data.token);
             sessionStorage.setItem('name', data.name);
             sessionStorage.setItem('email', data.email);
             setUserName(data.name);
