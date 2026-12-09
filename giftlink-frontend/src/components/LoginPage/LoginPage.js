@@ -11,11 +11,12 @@ function LoginPage() {
     const [loading, setLoading] = useState(false);
 
     const navigate = useNavigate();
+    const bearerToken = sessionStorage.getItem("auth-token");
     const { setIsLoggedIn, setUserName } = useAppContext();
     const location = useLocation();
     useEffect(() => {
-        if (sessionStorage.getItem("auth-token")) navigate("/app", { replace: true });
-    }, [navigate]);
+        if (bearerToken) navigate("/app", { replace: true });
+    }, [navigate, bearerToken]);
 
     const handleLogin = async (event) => {
         event.preventDefault();

@@ -37,6 +37,7 @@ function Profile() {
                     method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json',
+                        'Email': email,
                         'Authorization': `Bearer ${sessionStorage.getItem('auth-token')}`
                     },
                     body: JSON.stringify({ name })

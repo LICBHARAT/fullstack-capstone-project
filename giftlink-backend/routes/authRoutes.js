@@ -169,6 +169,9 @@ router.put('/update', body('name').isString().bail().trim().isLength({ min: 1, m
         });
     }
 
+    const email = req.get("Email");
+    if (!email || !email.trim()) return res.status(400).json({ message: "Email header required" });
+
     const { name } = req.body || {};
 
     if (!validationResult(req).isEmpty()) {
@@ -181,7 +184,7 @@ router.put('/update', body('name').isString().bail().trim().isLength({ min: 1, m
         const db = await connectToDatabase();
 
         const user = await db.collection('users').findOneAndUpdate(
-            { _id: new ObjectId(decoded.userId) },
+            { _id: new ObjectId(decoded.userId), email: email.trim().toLowerCase() },
             { $set: { name: name.trim(), updatedAt: new Date() } },
             {
                 returnDocument: 'after',
