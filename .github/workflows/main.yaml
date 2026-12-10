@@ -1,0 +1,58 @@
+
+name: 'CI/CD'
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint_js:
+    name: Lint JavaScript Files
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      - name: Install Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Install JSHint
+        run: npm install jshint --global
+
+      - name: Run Linter
+        run: |
+          printf '{"esversion":11,"node":true}\n' > "$RUNNER_TEMP/jshint.json"
+          jshint --config "$RUNNER_TEMP/jshint.json" \
+            giftlink-backend/app.js \
+            giftlink-backend/routes/authRoutes.js \
+            giftlink-backend/routes/giftRoutes.js \
+            giftlink-backend/routes/searchRoutes.js
+          echo "Linted all the js files successfully"
+
+  client_build:
+    name: Build client
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      - name: Install Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Run build
+        working-directory: giftlink-frontend
+        run: |
+          npm ci
+          npm run build
+          echo "Client-side build successfully"
