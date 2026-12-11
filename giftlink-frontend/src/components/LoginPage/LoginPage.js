@@ -29,8 +29,11 @@ function LoginPage() {
                 {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json'
-                    },
+                        'Content-Type': 'application/json',
+                     ...(bearerToken ? {
+                        'Authorization': `Bearer ${bearerToken}`
+                    } : {})
+                },
                     body: JSON.stringify({ email, password })
                 }
             );
